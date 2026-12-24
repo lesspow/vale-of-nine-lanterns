@@ -1,0 +1,51 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2e;font-family:Georgia,'Times New Roman',serif;color:#fff8e7}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(8,12,28,.42) 100%)}
+.panel{position:fixed;background:linear-gradient(160deg,rgba(24,20,38,.82),rgba(38,26,44,.78));border:1px solid rgba(255,205,120,.55);
+ border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,200,.25);backdrop-filter:blur(3px)}
+#quest{top:18px;left:18px;width:330px;padding:13px 16px 12px}
+.q-kicker{font-size:11px;letter-spacing:.32em;color:#ffcf7a}
+#q-title{font-size:23px;font-weight:700;margin:3px 0 2px;text-shadow:0 2px 8px #000}
+#q-text{font-size:15px;line-height:1.35;color:#ffeecb}
+#q-dist{margin-top:6px;font-size:14px;color:#ffd76a;font-weight:700}
+#compass{top:18px;left:50%;transform:translateX(-50%);width:340px;height:34px;overflow:hidden;text-align:center;
+ font-size:15px;letter-spacing:.55em;line-height:34px;color:#ffe9bb}
+#compass b{position:absolute;left:50%;top:-4px;transform:translateX(-50%);color:#ffd76a;font-size:12px}
+#minimap{position:fixed;top:18px;right:18px;border-radius:50%;border:3px solid rgba(255,205,120,.75);
+ box-shadow:0 12px 34px rgba(0,0,0,.5);background:#20351f}
+#stats{left:18px;bottom:18px;width:230px;padding:11px 15px;font-size:15px}
+#stats div{display:flex;justify-content:space-between;padding:2px 0}
+#stats b{color:#ffd76a}
+#stats .bar{display:block;height:9px;background:rgba(255,255,255,.16);border-radius:6px;overflow:hidden;margin:7px 0 4px}
+#st-stamina{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7ee08a,#c9f27e);transition:width .15s}
+#st-mode{color:#ffe9bb;font-size:13px}
+#prompt{position:fixed;left:50%;bottom:8.5%;transform:translateX(-50%);padding:9px 20px;border-radius:999px;
+ background:rgba(20,16,34,.85);border:1px solid #ffcf7a;font-size:17px;display:none;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+#prompt b{color:#ffd76a}
+#toast{position:fixed;left:50%;top:21%;transform:translateX(-50%);text-align:center;font-size:30px;font-weight:700;
+ text-shadow:0 3px 14px #000,0 0 34px rgba(255,190,80,.65);opacity:0;transition:opacity .5s;pointer-events:none;white-space:pre-line}
+#dialogue{left:50%;bottom:34px;transform:translateX(-50%);width:min(680px,92vw);padding:16px 22px;display:none}
+#d-name{color:#ffcf7a;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
+#d-text{font-size:20px;line-height:1.45;margin:5px 0}
+.d-hint{font-size:12px;color:#d8c9a8;text-align:right}
+#mapwrap{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+ background:radial-gradient(ellipse at center,rgba(30,34,52,.72),rgba(10,12,26,.9));z-index:5}
+.map-head{display:flex;gap:26px;align-items:baseline}
+.map-head h2{font-size:30px;text-shadow:0 2px 10px #000}
+.map-head span,#map-legend{color:#ffe9bb;font-size:15px}
+#bigmap{border:3px solid rgba(255,205,120,.8);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);max-width:94vw;max-height:76vh}
+#title,#ending{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;
+ background:linear-gradient(180deg,rgba(10,16,36,.18),rgba(10,14,30,.55))}
+#ending{display:none}
+.t-card{text-align:center;padding:34px 52px;border-radius:24px;background:linear-gradient(165deg,rgba(22,18,40,.78),rgba(52,30,48,.72));
+ border:1px solid rgba(255,205,120,.6);box-shadow:0 30px 90px rgba(0,0,0,.6);max-width:860px}
+.t-kicker{letter-spacing:.42em;font-size:12px;color:#ffcf7a}
+.t-card h1{font-size:74px;line-height:.98;letter-spacing:.04em;margin:10px 0;text-shadow:0 4px 22px #000,0 0 60px rgba(255,180,80,.35)}
+.t-sub{font-size:18px;line-height:1.5;color:#ffeecb}
+.t-card button{margin:22px 0 16px;font:700 21px Georgia,serif;color:#2a1a08;background:linear-gradient(180deg,#ffe1a0,#ffb84d);
+ border:0;border-radius:999px;padding:14px 42px;cursor:pointer;box-shadow:0 10px 30px rgba(255,170,60,.4)}
+.t-card button:hover{filter:brightness(1.08)}
+.t-keys{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:14px;color:#e8dcbc}
+.t-keys b{color:#ffd76a;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:5px}
+.t-foot{margin-top:14px;font-size:13px;color:#cbbd97}
