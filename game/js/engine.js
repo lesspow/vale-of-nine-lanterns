@@ -2,23 +2,33 @@
 /* Hand-rolled WebGL1 engine: vertex-coloured meshes, hemisphere + sun lighting,
    distance fog, and a sky dome whose colours follow the vale's clock. */
 const canvas=document.getElementById('gl');
-const gl=canvas.getContext('webgl',{antialias:true});
+const gl=canvas.getContext('webgl',{antialias:true,
+  preserveDrawingBuffer:location.search.includes('shot=')});
 function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;
   gl.viewport(0,0,canvas.width,canvas.height);}
 addEventListener('resize',resize);resize();
 
 const VS=`attribute vec3 p;attribute vec3 n;attribute vec3 c;
-uniform mat4 mvp;uniform mat4 model;uniform vec3 camPos;
-varying vec3 vc;varying vec3 vn;varying float vd;
+uniform mat4 mvp;uniform mat4 model;uniform mediump vec3 camPos;
+varying vec3 vc;varying vec3 vn;varying float vd;varying vec3 vw;
 void main(){vec4 w=model*vec4(p,1.0);gl_Position=mvp*vec4(p,1.0);
-vc=c;vn=normalize(mat3(model[0].xyz,model[1].xyz,model[2].xyz)*n);vd=length(w.xyz-camPos);}`;
-const FS=`precision mediump float;varying vec3 vc;varying vec3 vn;varying float vd;
+vc=c;vn=normalize(mat3(model[0].xyz,model[1].xyz,model[2].xyz)*n);vd=length(w.xyz-camPos);vw=w.xyz;}`;
+const FS=`precision mediump float;varying vec3 vc;varying vec3 vn;varying float vd;varying vec3 vw;
 uniform vec3 sunDir;uniform vec3 sunCol;uniform vec3 skyCol;uniform vec3 fogCol;
 uniform vec3 camPos;uniform float fogNear;uniform float fogFar;uniform float glow;
 void main(){vec3 N=normalize(vn);
 float dif=max(dot(N,sunDir),0.0);
-vec3 col=vc*(skyCol*(0.55+0.45*N.y)+sunCol*dif);
+vec3 V=normalize(camPos-vw);
+vec3 H=normalize(V+sunDir);
+float spec=pow(max(dot(N,H),0.0),42.0)*step(0.94,N.y)*0.22;
+float rim=pow(1.0-max(dot(N,V),0.0),3.0)*0.10;
+vec3 col=vc*(skyCol*(0.42+0.38*N.y)+sunCol*(dif*0.88+0.08));
+col+=sunCol*spec+skyCol*rim;
 col+=vc*glow;
+/* warm cinematic grade: lift shadows toward teal, push saturation */
+float lum=dot(col,vec3(0.299,0.587,0.114));
+col=mix(vec3(lum),col,1.13);
+col=col*1.04+vec3(0.012,0.006,0.0);
 float f=smoothstep(fogNear,fogFar,vd);
 gl_FragColor=vec4(mix(col,fogCol,f),1.0);}`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
@@ -149,4 +159,44 @@ function skyAt(t){
   const sunCol=mix3(hex('#33415e'),hex('#fff2d8'),day);
   const skyCol=mix3(hex('#2a3350'),hex('#cfe6ff'),day);
   return{sun:norm3(sun),day,dusk,fog,sunCol:mix3(sunCol,hex('#ff9a55'),dusk*0.5),skyCol};
+}
+
+/* Gradient sky dome with a sun glow, drawn first with depth writes off.
+   Colours ride the same clock as the fog, so dawn/dusk/night all match. */
+const skyProg=gl.createProgram();
+gl.attachShader(skyProg,shader(gl.VERTEX_SHADER,
+ `attribute vec3 p;uniform mat4 mvp;varying vec3 dir;
+  void main(){dir=p;vec4 q=mvp*vec4(p,1.0);gl_Position=q.xyww;}`));
+gl.attachShader(skyProg,shader(gl.FRAGMENT_SHADER,
+ `precision mediump float;varying vec3 dir;
+  uniform vec3 top;uniform vec3 horizon;uniform vec3 sunDir;uniform vec3 sunTint;
+  void main(){vec3 d=normalize(dir);
+  float h=clamp(d.y,0.0,1.0);
+  vec3 col=mix(horizon,top,pow(h,0.55));
+  float s=max(dot(d,sunDir),0.0);
+  col+=sunTint*(pow(s,220.0)*1.5+pow(s,18.0)*0.38+pow(s,4.0)*0.13);
+  gl_FragColor=vec4(col,1.0);}`));
+gl.linkProgram(skyProg);
+const SKYLOC={};for(const n of['mvp','top','horizon','sunDir','sunTint'])
+  SKYLOC[n]=gl.getUniformLocation(skyProg,n);
+const SKYATTR=gl.getAttribLocation(skyProg,'p');
+function drawSkyDome(sky){
+  const mix3=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];
+  let top=mix3(hex('#0b1230'),hex('#3d7fd6'),sky.day);
+  top=mix3(top,hex('#5a4a8c'),sky.dusk*0.45);
+  let horizon=mix3(hex('#1c2a4a'),hex('#cfe9f7'),sky.day);
+  horizon=mix3(horizon,hex('#ffb37a'),sky.dusk*0.75);
+  gl.useProgram(skyProg);
+  gl.disable(gl.DEPTH_TEST);gl.depthMask(false);
+  gl.bindBuffer(gl.ARRAY_BUFFER,UNIT.sphere.buf);
+  gl.enableVertexAttribArray(SKYATTR);
+  gl.vertexAttribPointer(SKYATTR,3,gl.FLOAT,false,36,0);
+  gl.uniformMatrix4fv(SKYLOC.mvp,false,
+    M4.mul(viewProj,M4.trs(camPos[0],camPos[1],camPos[2],0,3200)));
+  gl.uniform3fv(SKYLOC.top,top);gl.uniform3fv(SKYLOC.horizon,horizon);
+  gl.uniform3fv(SKYLOC.sunDir,sky.sun);
+  gl.uniform3fv(SKYLOC.sunTint,mix3(hex('#aFC4ff'),hex('#ffd9a0'),Math.max(sky.day,sky.dusk)));
+  gl.drawArrays(gl.TRIANGLES,0,UNIT.sphere.count);
+  gl.depthMask(true);gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(prog);
 }

@@ -8,6 +8,11 @@ function updateQuestPanel(){
   $('st-shrine').textContent=`${state.shrines} / 9`;
   $('st-shard').textContent=`${state.shards} / 30`;
   $('st-coin').textContent=state.coin;
+  $('hearts').innerHTML='♥'.repeat(state.hearts)+
+    `<span class="dim">${'♥'.repeat(state.maxHearts-state.hearts)}</span>`;
+  $('hb-shard').textContent=state.shards;
+  $('hb-apple').textContent=`${state.apples} · Q`;
+  $('hb-quest').textContent=`${Math.min(state.quest+1,6)}/6`;
 }
 /* Pre-render the vale once onto an offscreen canvas; maps blit from it. */
 const mapArt=document.createElement('canvas');mapArt.width=mapArt.height=512;
@@ -92,7 +97,7 @@ function updateCompass(yaw){
   $('compass-strip').textContent=s;
 }
 $('bigmap').addEventListener('click',e=>{
-  const r=e.target.getBoundingClientRect(),side=Math.min(r.width,r.height)-24*r.width/980;
+  const r=e.target.getBoundingClientRect(),side=Math.min(r.width,r.height)-24*r.width/760;
   const ox=(r.width-side)/2,oy=(r.height-side)/2;
   const x=((e.clientX-r.left-ox)/side)*WORLD*2-WORLD;
   const z=((e.clientY-r.top-oy)/side)*WORLD*2-WORLD;

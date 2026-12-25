@@ -86,16 +86,34 @@ function groundHeight(x,z){
 const isWater=(x,z)=>groundHeight(x,z)<WATER_Y-0.4;
 function terrainColor(x,z,h,slope){
   const rd=roadDist(x,z),n=fbm2(x*0.05,z*0.05);
+  const patch=fbm(x*0.006+21,z*0.006+6);          // broad meadow / forest patches
+  const grove=fbm(x*0.011+77,z*0.011+31);         // autumn groves
   let r,g,b;
-  if(h<WATER_Y+0.7){r=0.76;g=0.68;b=0.47;}                            // shore sand
-  else if(h>58||slope>0.85){const s=0.42+n*0.16;r=s;g=s*0.98;b=s*1.05;}// rock
-  else if(h>86){r=0.93;g=0.95;b=1.0;}                                 // snow caps
-  else{const t=clamp((h-6)/34,0,1),patch=fbm(x*0.008+21,z*0.008+6);
-    r=lerp(0.20,0.42,t)+n*0.07+patch*0.10;g=lerp(0.46,0.54,t)+patch*0.05;
-    b=lerp(0.17,0.24,t);}
-  if(rd<7.5&&h>WATER_Y){const t=smooth((7.5-rd)/4);                   // the Lantern Road
-    r=lerp(r,0.78,t);g=lerp(g,0.64,t);b=lerp(b,0.42,t);}
+  if(h<WATER_Y-1.2){r=0.23;g=0.42;b=0.42;}                            // lake bed teal
+  else if(h<WATER_Y+0.7){r=0.82;g=0.72;b=0.50;}                       // shore sand
+  else if(h>118){r=0.94;g=0.96;b=1.0;}                                 // snow caps
+  else if(h>56||slope>0.8){const strata=0.5+0.5*Math.sin(h*0.55+n*3);
+    const s=0.34+n*0.13+strata*0.08;r=s*1.02;g=s*0.97;b=s*1.08;}       // banded rock
+  else{
+    const t=clamp((h-6)/36,0,1);
+    /* emerald lowland -> pale hilltop, with golden meadows and deep woods */
+    r=lerp(0.15,0.36,t);g=lerp(0.38,0.50,t);b=lerp(0.17,0.22,t);
+    const meadow=smooth((patch-0.58)/0.22);
+    r=lerp(r,0.62,meadow*0.55);g=lerp(g,0.58,meadow*0.4);b=lerp(b,0.22,meadow*0.5);
+    const woods=smooth((0.40-patch)/0.2);
+    r=lerp(r,0.08,woods*0.5);g=lerp(g,0.30,woods*0.45);b=lerp(b,0.14,woods*0.4);
+    const autumn=smooth((grove-0.66)/0.16)*(1-woods);
+    r=lerp(r,0.58,autumn*0.45);g=lerp(g,0.34,autumn*0.4);b=lerp(b,0.14,autumn*0.4);
+    const grain=fbm2(x*0.09,z*0.09);
+    r+=grain*0.05;g+=grain*0.045;b+=grain*0.02;
+  }
+  if(rd<8.5&&h>WATER_Y){                                              // the Lantern Road
+    const edge=smooth((8.5-rd)/2.5),core=smooth((4.6-rd)/2.6);
+    r=lerp(r,0.55,edge*0.75);g=lerp(g,0.42,edge*0.75);b=lerp(b,0.27,edge*0.75);
+    r=lerp(r,0.78,core*0.85);g=lerp(g,0.63,core*0.85);b=lerp(b,0.41,core*0.85);}
   const vil=Math.sqrt(dist2(x,z,-60,330));
-  if(vil<70){const t=smooth((70-vil)/40)*0.5;r=lerp(r,0.62,t);g=lerp(g,0.55,t);b=lerp(b,0.38,t);}
+  if(vil<70){const t=smooth((70-vil)/40)*0.45;r=lerp(r,0.62,t);g=lerp(g,0.55,t);b=lerp(b,0.38,t);}
+  const mkt=Math.sqrt(dist2(x,z,40,60));
+  if(mkt<46){const t=smooth((46-mkt)/26)*0.5;r=lerp(r,0.66,t);g=lerp(g,0.55,t);b=lerp(b,0.36,t);}
   return[r,g,b];
 }

@@ -34,7 +34,24 @@ const QUESTS=[
 const state={
   started:false,quest:0,shrines:0,shards:0,coin:0,finished:false,
   pin:null,dialogue:null,time:0.30,lantern:true,
+  hearts:5,maxHearts:5,apples:3,
 };
+function hurt(n,why){
+  if(state.hearts<=0)return;
+  state.hearts=Math.max(0,state.hearts-n);sfx('splash');
+  toast(state.hearts>0?`💔 ${why}  ${'♥'.repeat(state.hearts)}`
+    :'💔 The road goes dark… you wake in Bramblewick',2200);
+  if(state.hearts<=0){state.hearts=state.maxHearts;state.apples=Math.max(state.apples,2);
+    player.x=-60;player.z=368;player.y=groundHeight(-60,368);player.vy=0;}
+  updateQuestPanel();
+}
+function eatApple(){
+  if(state.apples<=0){toast('🍎 No apples left — the market stalls sell them',1800);return;}
+  if(state.hearts>=state.maxHearts){toast('♥ Already hale and hearty',1400);return;}
+  state.apples--;state.hearts=Math.min(state.maxHearts,state.hearts+2);
+  sfx('coin');toast(`🍎 Crisp and sweet  ${'♥'.repeat(state.hearts)}`,1600);
+  updateQuestPanel();
+}
 function questTarget(){
   if(state.pin)return state.pin;
   const q=QUESTS[state.quest];

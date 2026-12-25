@@ -7,7 +7,12 @@ const SKIN=hex('#f2c49b'),CLOAK=hex('#2e7d6b'),CLOAK2=hex('#1f5c4f'),HAT=hex('#e
 
 /* A cloaked courier: swinging arms/legs, bobbing satchel, lantern in hand.
    pose: {speed, glide, ride, lantern} */
+function actorShadow(x,z,r){
+  const gy=groundHeight(x,z);
+  part('cyl',x+r*0.3,Math.max(gy,WATER_Y)+0.16,z+r*0.18,r*1.5,0.1,r*1.5,hex('#2c5f36'));
+}
 function drawCourier(x,y,z,yaw,t,pose){
+  if(!pose.glide)actorShadow(x,z,1.05);
   const sw=Math.sin(t*(pose.ride?7:10))*clamp(pose.speed/7,0,1)*0.75;
   const bob=Math.abs(Math.cos(t*(pose.ride?7:10)))*0.12*clamp(pose.speed/7,0,1);
   const c=Math.cos(yaw),s=Math.sin(yaw),L=(dx,dy,dz)=>[x+dx*c+dz*s,y+dy+bob,z-dx*s+dz*c];
@@ -30,9 +35,15 @@ function drawCourier(x,y,z,yaw,t,pose){
   p=L(0,hipY+0.95,0.1);part('box',p[0],p[1],p[2],0.86,1.05,0.55,CLOAK2,yaw);             // torso
   p=L(0.5,hipY+0.72,-0.28);part('box',p[0],p[1],p[2],0.55,0.7,0.3,hex('#c98a4b'),yaw);    // satchel
   p=L(0,hipY+1.62,0.05);part('sphere',p[0],p[1],p[2],0.72,0.78,0.72,SKIN,yaw);           // head
-  p=L(0,hipY+1.94,0.02);part('cyl',p[0],p[1],p[2],1.25,0.14,1.25,HAT,yaw);               // hat brim
-  p=L(0,hipY+2.18,0);part('cone',p[0],p[1],p[2],0.78,0.72,0.78,HAT,yaw);
-  p=L(0,hipY+1.28,-0.34);part('box',p[0],p[1],p[2],0.7,0.85,0.18,C.red,yaw,0.25);        // scarf tail
+  p=L(0,hipY+1.78,-0.22);part('sphere',p[0],p[1],p[2],0.66,0.6,0.5,hex('#6b3a2a'),yaw);   // hair
+  p=L(0,hipY+1.94,0.02);part('cyl',p[0],p[1],p[2],1.3,0.14,1.3,HAT,yaw);                 // hat brim
+  p=L(0,hipY+2.18,0);part('cone',p[0],p[1],p[2],0.8,0.75,0.8,HAT,yaw);
+  p=L(0,hipY+1.98,0);part('cyl',p[0],p[1],p[2],0.84,0.18,0.84,C.red,yaw);                // hat band
+  const flutter=Math.sin(t*6)*0.16*clamp(pose.speed/8,0.25,1);
+  p=L(0.18,hipY+1.3,-0.55);part('box',p[0],p[1],p[2],0.62,0.95,0.16,C.red,yaw,0.55+flutter); // scarf tail
+  p=L(-0.22,hipY+1.42,-0.42);part('box',p[0],p[1],p[2],0.5,0.7,0.14,hex('#e0576b'),yaw,0.4-flutter);
+  p=L(0,hipY+0.42,0);part('box',p[0],p[1],p[2],0.95,0.24,0.62,C.woodD,yaw);              // belt
+  p=L(0,hipY+0.42,0.34);part('box',p[0],p[1],p[2],0.34,0.3,0.1,C.gold,yaw);              // buckle
   for(const side of[-1,1]){
     const raise=pose.glide?2.5:(pose.ride?0.85:sw*-side*0.9);
     p=L(side*0.58,hipY+0.95,pose.glide?-0.1:0.12);
@@ -41,33 +52,58 @@ function drawCourier(x,y,z,yaw,t,pose){
   if(pose.lantern){p=L(0.78,hipY+0.35,0.55);
     part('box',p[0],p[1],p[2],0.42,0.55,0.42,C.gold,yaw,0,0,0.9);
     part('sphere',p[0],p[1],p[2],1.5,1.5,1.5,hex('#ffca66'),yaw,0,0,0.35);}
-  if(pose.glide){ /* the mothwing glider: two great patterned wings */
+  if(pose.glide){ /* the mothwing glider: layered, patterned, glowing-edged */
+    const flap=Math.sin(t*3.2)*0.10;
     for(const side of[-1,1]){
-      p=L(side*2.5,hipY+1.75,-0.5);
-      part('box',p[0],p[1],p[2],4.9,0.12,2.1,side<0?hex('#e8845a'):hex('#f2a65a'),yaw,0.12,side*0.16);
-      p=L(side*4.4,hipY+2.05,-0.7);
-      part('box',p[0],p[1],p[2],1.7,0.1,1.5,hex('#7a4a8c'),yaw,0.12,side*0.3);
-      p=L(side*1.4,hipY+1.8,-0.4);
-      part('sphere',p[0],p[1],p[2],0.55,0.18,0.55,C.cream,yaw);
+      p=L(side*2.2,hipY+1.8,-0.45);
+      part('box',p[0],p[1],p[2],4.3,0.12,2.5,side<0?hex('#e8845a'):hex('#f2a65a'),yaw,0.1,side*(0.14+flap));
+      p=L(side*4.5,hipY+2.15,-0.75);
+      part('box',p[0],p[1],p[2],2.1,0.1,1.8,hex('#7a4a8c'),yaw,0.1,side*(0.32+flap));
+      p=L(side*1.9,hipY+1.62,-1.55);
+      part('box',p[0],p[1],p[2],3.1,0.1,1.35,hex('#c95d7a'),yaw,0.16,side*(0.2+flap));   // hind wing
+      p=L(side*5.35,hipY+2.5,-0.85);
+      part('box',p[0],p[1],p[2],0.5,0.14,1.7,C.gold,yaw,0.1,side*(0.36+flap),0,0.75);    // glowing tip
+      for(const[dx,dz,sc,col]of[[1.3,-0.35,0.62,C.cream],[2.6,-0.6,0.85,hex('#7a4a8c')],
+                                 [3.7,-0.8,0.6,C.cream],[1.9,-1.6,0.5,C.gold]]){
+        p=L(side*dx,hipY+1.95+dx*0.09,dz);
+        part('sphere',p[0],p[1],p[2],sc,0.16,sc,col,yaw);}                              // wing spots
+    }
+    for(let i=0;i<12;i++){ /* sparkle trail streaming off the wings */
+      const u=((t*1.4+i/12)%1),back=u*9,sway=Math.sin(i*7.3+t*2)*1.6*u;
+      p=L(sway,hipY+1.5-u*2.2,-1.2-back);
+      part('sphere',p[0],p[1],p[2],0.2*(1-u)+0.07,0.2*(1-u)+0.07,0.2*(1-u)+0.07,
+        i%3?C.gold:hex('#ffca66'),yaw,0,0,1.1);
     }
   }
 }
 function drawHorse(x,y,z,yaw,t,speed){
+  actorShadow(x,z,2.0);
   const c=Math.cos(yaw),s=Math.sin(yaw),L=(dx,dy,dz)=>[x+dx*c+dz*s,y+dy,z-dx*s+dz*c];
   const g=clamp(speed/14,0,1),ph=t*(4+speed*0.85);
   let p=L(0,2.05,0);part('box',p[0],p[1],p[2],1.15,1.25,2.9,HORSE,yaw);                    // barrel
   p=L(0,2.35,1.85);part('box',p[0],p[1],p[2],0.72,1.5,1.15,HORSE,yaw,0.72);               // neck
   p=L(0,2.95,2.55);part('box',p[0],p[1],p[2],0.6,0.72,1.35,HORSE,yaw,0.35);               // head
   p=L(0,2.72,3.15);part('box',p[0],p[1],p[2],0.48,0.5,0.55,HORSE2,yaw,0.35);              // muzzle
-  for(const side of[-1,1]){p=L(side*0.24,3.5,2.3);part('cone',p[0],p[1],p[2],0.24,0.55,0.24,HORSE2,yaw);}
-  p=L(0,3.05,1.55);part('box',p[0],p[1],p[2],0.24,1.7,0.8,HORSE2,yaw,0.72);               // mane
-  p=L(0,2.15,-1.75);part('box',p[0],p[1],p[2],0.34,1.8,0.34,HORSE2,yaw,-0.5+Math.sin(ph*0.5)*0.14*g);
-  p=L(0,2.78,-0.1);part('box',p[0],p[1],p[2],1.35,0.34,1.5,C.red,yaw);                    // saddle blanket
+  p=L(0,3.18,2.78);part('box',p[0],p[1],p[2],0.3,0.95,0.34,WHITE,yaw,0.35);               // blaze
+  p=L(0,2.86,2.95);part('box',p[0],p[1],p[2],0.66,0.2,0.5,C.red,yaw,0.35);                // bridle
+  for(const side of[-1,1]){p=L(side*0.24,3.5,2.3);part('cone',p[0],p[1],p[2],0.24,0.55,0.24,HORSE2,yaw);
+    p=L(side*0.34,3.22,2.62);part('sphere',p[0],p[1],p[2],0.16,0.16,0.16,hex('#241a12'),yaw);} // eyes
+  for(let i=0;i<5;i++){p=L(0.3,3.35-i*0.32,2.05-i*0.24);                                 // braided mane
+    part('sphere',p[0],p[1],p[2],0.42,0.52,0.42,HORSE2,yaw);}
+  p=L(0,2.15,-1.75);part('box',p[0],p[1],p[2],0.4,1.9,0.4,HORSE2,yaw,-0.5+Math.sin(ph*0.5)*0.14*g);
+  p=L(0,1.55,-2.15);part('box',p[0],p[1],p[2],0.3,1.1,0.3,hex('#4a2e18'),yaw,-0.35+Math.sin(ph*0.5)*0.18*g);
+  p=L(0,2.78,-0.1);part('box',p[0],p[1],p[2],1.4,0.34,1.55,C.red,yaw);                   // saddle blanket
+  p=L(0,2.66,-0.1);part('box',p[0],p[1],p[2],1.46,0.16,1.6,C.gold,yaw);                  // blanket trim
   p=L(0,2.98,-0.1);part('box',p[0],p[1],p[2],0.95,0.3,1.05,C.woodD,yaw);                  // saddle
+  for(const side of[-1,1]){p=L(side*0.78,2.35,-0.85);                                    // saddlebags
+    part('box',p[0],p[1],p[2],0.42,0.85,0.95,hex('#c98a4b'),yaw);
+    p=L(side*0.8,2.72,-0.85);part('box',p[0],p[1],p[2],0.46,0.22,1.0,C.woodD,yaw);}
   for(const[dx,dz,off]of[[-0.42,1.15,0],[0.42,1.15,Math.PI],[-0.42,-1.15,Math.PI],[0.42,-1.15,0]]){
     const swing=Math.sin(ph+off)*0.62*g;
     p=L(dx,1.05,dz+Math.sin(ph+off)*0.5*g);
     part('box',p[0],p[1],p[2],0.34,2.1,0.38,HORSE,yaw,swing);
+    p=L(dx,0.42,dz+Math.sin(ph+off)*0.82*g);
+    part('box',p[0],p[1],p[2],0.37,0.55,0.41,WHITE,yaw,swing);                           // socks
     p=L(dx,0.12,dz+Math.sin(ph+off)*0.95*g);
     part('box',p[0],p[1],p[2],0.4,0.26,0.5,HORSE2,yaw);
   }
@@ -89,10 +125,13 @@ function drawVillager(n,t){
   const a=t*0.11+n.home[0],x=n.home[0]+Math.cos(a)*n.r,z=n.home[1]+Math.sin(a*1.3)*n.r;
   n.x=x;n.z=z;const yaw=Math.atan2(Math.cos(a*1.3)*1.3,-Math.sin(a))+Math.PI/2;
   const y=groundHeight(x,z),sw=Math.sin(t*7+n.home[0])*0.5;
+  actorShadow(x,z,0.95);
   const c=Math.cos(yaw),s=Math.sin(yaw),L=(dx,dy,dz)=>[x+dx*c+dz*s,y+dy,z-dx*s+dz*c];
   let p=L(0,1.35,0);part('cone',p[0],p[1],p[2],1.25,2.3,1.25,n.col,yaw);
   p=L(0,2.75,0);part('sphere',p[0],p[1],p[2],0.66,0.72,0.66,SKIN,yaw);
   p=L(0,3.12,0);part('sphere',p[0],p[1],p[2],0.7,0.42,0.7,shade(n.col,0.65),yaw);
+  p=L(0,3.28,0);part('cyl',p[0],p[1],p[2],1.05,0.12,1.05,shade(n.col,1.25),yaw);          // hat brim
+  p=L(0,2.05,0.42);part('box',p[0],p[1],p[2],0.55,0.8,0.2,WHITE,yaw);                     // apron
   for(const side of[-1,1]){p=L(side*0.5,1.85,0);
     part('box',p[0],p[1],p[2],0.27,1.15,0.27,n.col,yaw,sw*side,side*0.15);}
   p=L(0,3.85,0);part('sphere',p[0],p[1],p[2],0.34,0.34,0.34,C.gold,yaw,0,0,0.85); /* quest spark */
@@ -154,12 +193,26 @@ function drawBeacon(x,z,t){
   const ring=3.6+Math.sin(t*2.6)*0.8;
   part('cyl',x,y+0.5,z,ring,0.5,ring,hex('#ffca66'),0,0,0,0.65);
 }
-function drawClouds(t,day){
-  const col=day>0.35?WHITE:hex('#5a6488');
+function drawClouds(t,day,dusk=0){
+  const col=dusk>0.45?hex('#ffc9a3'):day>0.35?WHITE:hex('#5a6488');
+  const shadeCol=dusk>0.45?hex('#e89a7a'):day>0.35?hex('#dfe9f2'):hex('#46506e');
   for(let i=0;i<26;i++){
     const x=((i*173+t*3.2)%1500)-750,z=((i*311)%1300)-650,y=150+(i%5)*17;
-    part('sphere',x,y,z,52+(i%4)*22,17,30+(i%3)*13,col,i,0,0,0.38);
-    part('sphere',x+26,y+5,z+7,38,14,24,col,i*2,0,0,0.38);
+    part('sphere',x,y,z,52+(i%4)*22,15,30+(i%3)*13,col,i,0,0,0.42);
+    part('sphere',x+26,y+5,z+7,38,13,24,col,i*2,0,0,0.42);
+    part('sphere',x-24,y-3,z-5,34,11,22,shadeCol,i*3,0,0,0.35);
+  }
+}
+/* Fireflies + drifting pollen: gold motes that wake as the light fails. */
+function drawFireflies(t,day){
+  const wake=clamp(0.75-day,0,1);
+  if(wake<0.04)return;
+  for(let i=0;i<130;i++){
+    const hx=Math.sin(i*127.1)*560,hz=Math.cos(i*311.7)*560;
+    const x=hx+Math.sin(t*0.35+i*1.7)*9,z=hz+Math.cos(t*0.28+i*2.3)*9;
+    const y=Math.max(groundHeight(x,z),WATER_Y)+1.6+Math.sin(t*1.3+i)*1.1;
+    const tw=0.5+0.5*Math.sin(t*2.6+i*2.9);
+    part('sphere',x,y,z,0.3,0.3,0.3,hex('#ffca66'),0,0,0,(0.35+tw)*wake);
   }
 }
 function drawSunMoon(sky){

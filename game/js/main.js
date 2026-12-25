@@ -12,6 +12,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyM'&&state.started)toggleMap();
   if(e.code==='Escape'&&mapOpen)toggleMap();
   if(e.code==='KeyF')state.lantern=!state.lantern;
+  if(e.code==='KeyQ'&&state.started)eatApple();
   if(e.code==='Digit1')player.camMode=1;
   if(e.code==='Digit2')player.camMode=2;
   if(e.code==='Digit3')player.camMode=3;
@@ -46,6 +47,12 @@ function nearestInteract(){
   if(q.giver){const n=NPCS.find(n=>n.name===q.giver);
     if(n&&dist2(player.x,player.z,n.x,n.z)<64)
       return{label:`<b>E</b> — Talk to ${q.giver}`,fn:()=>say(q.lines,completeQuest)};}
+  if(dist2(player.x,player.z,40,60)<900)
+    return{label:'<b>E</b> — Buy an apple · 5 coin',fn:()=>{
+      if(state.coin<5){toast('🪙 Not enough coin for an apple',1600);return;}
+      state.coin-=5;state.apples++;sfx('coin');
+      toast(`🍎 Apple tucked in the satchel (${state.apples}) — Q to eat`,1800);
+      updateQuestPanel();}};
   for(const s of SHRINES)if(!s.lit&&dist2(player.x,player.z,s.x,s.z)<49)
     return{label:'<b>E</b> — Light the lantern shrine',fn:()=>lightShrine(s)};
   if(!player.riding&&dist2(player.x,player.z,horse.x,horse.z)<36)
@@ -94,8 +101,11 @@ function stepPlayer(dt){
   if(player.glide){player.vy=lerp(player.vy,-2.1,dt*3.2);
     player.x+=Math.sin(player.yaw)*7*dt;player.z+=Math.cos(player.yaw)*7*dt;}
   else player.vy-=24*dt;
+  const fallSpeed=-player.vy;
   player.y+=player.vy*dt;
-  if(player.y<floor){player.y=floor;player.vy=0;}
+  if(player.y<floor){player.y=floor;
+    if(fallSpeed>19&&!player.riding&&!swimming)hurt(fallSpeed>27?2:1,'A hard landing!');
+    player.vy=0;}
   if(player.riding){horse.x=player.x;horse.z=player.z;horse.yaw=player.yaw;horse.speed=player.speed;}
   else if(dist2(player.x,player.z,horse.x,horse.z)>900){ /* Bramble ambles after you */
     const a=Math.atan2(player.x-horse.x,player.z-horse.z);
@@ -111,6 +121,7 @@ function stepPlayer(dt){
 
 let lastT=performance.now(),simT=0;
 function frame(now){
+  if(window.__shotFreeze&&(window.__shotDone=(window.__shotDone||0)+1)>2)return;   // screenshot pose: render once
   requestAnimationFrame(frame);
   let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
   if(window.__shotFreeze)dt=0;
@@ -137,12 +148,12 @@ function frame(now){
   gl.uniform3fv(LOC.sunDir,sky.sun);gl.uniform3fv(LOC.sunCol,sky.sunCol);
   gl.uniform3fv(LOC.skyCol,sky.skyCol);gl.uniform3fv(LOC.fogCol,sky.fog);
   gl.uniform3fv(LOC.camPos,camPos);
-  gl.uniform1f(LOC.fogNear,240);gl.uniform1f(LOC.fogFar,1250);
-  drawSunMoon(sky);drawClouds(simT,sky.day);
+  gl.uniform1f(LOC.fogNear,190);gl.uniform1f(LOC.fogFar,1080);
+  drawSkyDome(sky);drawSunMoon(sky);drawClouds(simT,sky.day,sky.dusk);
   drawMesh(terrainMesh,M4.ident());
   drawMesh(valeMesh,M4.ident());
   drawMesh(waterMesh,M4.trs(0,Math.sin(simT*0.8)*0.07,0),[1,1,1],0.12);
-  drawWindmillSails(simT);drawShrineFlames(simT);drawShards(simT);
+  drawWindmillSails(simT);drawShrineFlames(simT);drawShards(simT);drawFireflies(simT,sky.day);
   for(const n of NPCS)drawVillager(n,simT);
   for(const d of DEER)drawDeer(d,simT);
   drawBirds(simT);
