@@ -8,6 +8,14 @@
 
 A whole valley, hand-rolled WebGL, no libraries and no network: Bramblewick Village, Tallow Windmill with turning sails, the Listening Stones, Mothlight Dock, Pinewatch Tower, Castle Emberlyn, Veilwater Falls and the Crossroads Market — joined by a lantern-lit road, with villagers on their rounds, deer, birds, a six-minute day and procedural wind, birdsong and lute.
 
+## Systems
+
+- **World** — seamless 1280×1280 analytic heightfield shared by terrain, walking, minimap and parchment map; emerald meadows, autumn groves, blossom trees, flower drifts, banded rim mountains, gradient sky with sun glow, distance fog, baked blob shadows and dusk fireflies.
+- **Traversal** — walk, sprint (stamina), jump, swim, ride Bramble the horse at a gallop, and glide on patterned mothwings with a sparkle trail.
+- **Quests & progression** — six-delivery Lantern Road chain touring every landmark, nine lantern shrines, 30 star shards, coin, hearts with fall damage, apples to buy at the market and eat (Q), and a satchel hotbar.
+- **Living vale** — ten named villagers with dialogue, a striped-canopy market with bunting, festival village, deer, birds, chimney smoke, sailboats, waterfall foam and a six-minute day/night cycle.
+- **Navigation** — compass ribbon, circular minimap with gold route, full parchment map with click-to-pin waypoints and a quest beacon.
+
 ## Run it
 
 ```sh
@@ -20,7 +28,7 @@ python3 -m http.server --directory game
 - **W A S D** move · **mouse drag** look · **wheel** camera distance
 - **Shift** sprint / gallop · **Space** jump, hold in the air to glide
 - **E** talk / ride / light a shrine · **M** parchment map & route (click a landmark to pin it)
-- **F** lantern · **1–3** camera
+- **F** lantern · **Q** eat apple · **1–3** camera
 
 ## Structure
 
