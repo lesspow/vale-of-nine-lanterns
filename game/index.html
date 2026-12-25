@@ -20,12 +20,20 @@
   <div class="bar"><i id="st-stamina"></i></div>
   <div id="st-mode">On foot · dawn</div>
 </div>
+<div id="hearts" aria-label="health"></div>
+<nav id="hotbar" aria-label="satchel">
+  <div class="slot sel"><span>🏮</span><small>Lantern</small><b>F</b></div>
+  <div class="slot"><span>✉️</span><small id="hb-letter">Letter</small><b id="hb-quest">1/6</b></div>
+  <div class="slot"><span>🗺️</span><small>Map</small><b>M</b></div>
+  <div class="slot"><span>✦</span><small>Shards</small><b id="hb-shard">0</b></div>
+  <div class="slot"><span>🍎</span><small>Apples</small><b id="hb-apple">3 · Q</b></div>
+</nav>
 <div id="prompt"></div>
 <div id="toast"></div>
 <div id="dialogue" class="panel"><div id="d-name">Elder Maren</div><p id="d-text"></p><div class="d-hint">E / click — continue</div></div>
 <section id="mapwrap">
   <div class="map-head"><h2>🗺 The Vale of Nine Lanterns</h2><span>gold line = your route · M / Esc — close · click a landmark to pin it</span></div>
-  <canvas id="bigmap" width="980" height="640"></canvas>
+  <canvas id="bigmap" width="760" height="640"></canvas>
   <div id="map-legend">🏘 village &nbsp; 🏰 castle &nbsp; 🌬 windmill &nbsp; 🗼 watchtower &nbsp; ⛵ dock &nbsp; 🪨 stone circle &nbsp; 🏮 lantern shrine &nbsp; ✦ star shard</div>
 </section>
 <section id="title">
@@ -38,7 +46,7 @@
     <div class="t-keys">
       <span><b>W A S D</b> move</span><span><b>Mouse</b> look</span><span><b>Shift</b> sprint / gallop</span>
       <span><b>Space</b> jump · hold to glide</span><span><b>E</b> talk / ride / light</span>
-      <span><b>M</b> map &amp; route</span><span><b>F</b> lantern</span><span><b>1–3</b> camera</span>
+      <span><b>M</b> map &amp; route</span><span><b>F</b> lantern</span><span><b>Q</b> eat apple</span><span><b>1–3</b> camera</span>
     </div>
     <p class="t-foot">A whole valley in one page: village, castle, windmill, lake, stone circle and nine shrines — no loading, no network.</p>
   </div>
