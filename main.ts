@@ -6,7 +6,11 @@
 // /output/dossier.json, the summary the judge reads, with the vendored
 // make.fun library. The four screenshots show the courier riding the Lantern
 // Road toward Castle Emberlyn (cover), the parchment map with the gold route,
-// a mothwing glide over Mothlight Lake, and dusk dialogue in Bramblewick.
+// a mothwing glide over Mothlight Lake, and the Crossroads Market's striped
+// stalls. Systems: horseback riding, mothwing gliding, swimming, a six-
+// delivery quest chain, nine lantern shrines, 30 star shards, hearts and
+// apples, a satchel hotbar, named villagers with dialogue, a day/night
+// cycle with fireflies, and procedural audio — all hand-rolled WebGL.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
