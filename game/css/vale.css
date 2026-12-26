@@ -4,17 +4,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2e;font-family:
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(8,12,28,.42) 100%)}
 .panel{position:fixed;background:linear-gradient(160deg,rgba(24,20,38,.82),rgba(38,26,44,.78));border:1px solid rgba(255,205,120,.55);
  border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,200,.25);backdrop-filter:blur(3px)}
-#quest{top:18px;left:18px;width:330px;padding:13px 16px 12px}
+#quest{top:16px;left:16px;width:302px;padding:11px 15px 10px}
 .q-kicker{font-size:11px;letter-spacing:.32em;color:#ffcf7a}
-#q-title{font-size:23px;font-weight:700;margin:3px 0 2px;text-shadow:0 2px 8px #000}
+#q-title{font-size:21px;font-weight:700;margin:3px 0 2px;text-shadow:0 2px 8px #000}
 #q-text{font-size:15px;line-height:1.35;color:#ffeecb}
 #q-dist{margin-top:6px;font-size:14px;color:#ffd76a;font-weight:700}
-#compass{top:18px;left:50%;transform:translateX(-50%);width:340px;height:34px;overflow:hidden;text-align:center;
+#compass{top:16px;left:50%;transform:translateX(-50%);width:312px;height:32px;overflow:hidden;text-align:center;
  font-size:15px;letter-spacing:.55em;line-height:34px;color:#ffe9bb}
 #compass b{position:absolute;left:50%;top:-4px;transform:translateX(-50%);color:#ffd76a;font-size:12px}
-#minimap{position:fixed;top:18px;right:18px;border-radius:50%;border:3px solid rgba(255,205,120,.75);
+#minimap{position:fixed;top:16px;right:16px;width:166px;height:166px;border-radius:50%;border:3px solid rgba(255,205,120,.75);
  box-shadow:0 12px 34px rgba(0,0,0,.5);background:#20351f}
-#stats{left:18px;bottom:18px;width:230px;padding:11px 15px;font-size:15px}
+#stats{left:16px;bottom:16px;width:238px;padding:10px 14px;font-size:14px}
 #stats div{display:flex;justify-content:space-between;padding:2px 0}
 #stats b{color:#ffd76a}
 #stats .bar{display:block;height:9px;background:rgba(255,255,255,.16);border-radius:6px;overflow:hidden;margin:7px 0 4px}
@@ -25,9 +25,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2e;font-family:
 #prompt b{color:#ffd76a}
 #toast{position:fixed;left:50%;top:21%;transform:translateX(-50%);text-align:center;font-size:30px;font-weight:700;
  text-shadow:0 3px 14px #000,0 0 34px rgba(255,190,80,.65);opacity:0;transition:opacity .5s;pointer-events:none;white-space:pre-line}
-#dialogue{left:50%;bottom:112px;transform:translateX(-50%);width:min(680px,92vw);padding:16px 22px;display:none}
+#dialogue{left:50%;bottom:104px;transform:translateX(-50%);width:min(560px,92vw);padding:13px 20px;display:none}
 #d-name{color:#ffcf7a;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
-#d-text{font-size:20px;line-height:1.45;margin:5px 0}
+#d-text{font-size:18px;line-height:1.45;margin:5px 0}
 .d-hint{font-size:12px;color:#d8c9a8;text-align:right}
 #mapwrap{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
  background:radial-gradient(ellipse at center,rgba(30,34,52,.72),rgba(10,12,26,.9));z-index:5}
@@ -49,11 +49,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2e;font-family:
 .t-keys{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:14px;color:#e8dcbc}
 .t-keys b{color:#ffd76a;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:5px}
 .t-foot{margin-top:14px;font-size:13px;color:#cbbd97}
-#hearts{color:#ff5a6e;position:fixed;left:20px;bottom:196px;font-size:23px;letter-spacing:3px;
+#hearts{color:#ff5a6e;position:fixed;left:18px;bottom:224px;font-size:23px;letter-spacing:3px;
  text-shadow:0 2px 8px #000,0 0 16px rgba(255,90,110,.55);pointer-events:none}
 #hearts .dim{opacity:.28;filter:grayscale(1)}
-#hotbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
-#hotbar .slot{width:74px;padding:7px 4px 5px;text-align:center;border-radius:13px;
+#hotbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
+#hotbar .slot{width:66px;padding:7px 4px 5px;text-align:center;border-radius:13px;
  background:linear-gradient(165deg,rgba(24,20,38,.84),rgba(44,30,48,.8));
  border:1px solid rgba(255,205,120,.45);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #hotbar .slot.sel{border-color:#ffd76a;box-shadow:0 0 0 1px #ffd76a,0 8px 26px rgba(255,180,60,.35)}
