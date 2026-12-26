@@ -51,7 +51,7 @@ function drawCourier(x,y,z,yaw,t,pose){
   }
   if(pose.lantern){p=L(0.78,hipY+0.35,0.55);
     part('box',p[0],p[1],p[2],0.42,0.55,0.42,C.gold,yaw,0,0,0.9);
-    part('sphere',p[0],p[1],p[2],1.5,1.5,1.5,hex('#ffca66'),yaw,0,0,0.35);}
+    part('sphere',p[0],p[1],p[2],1.05,1.05,1.05,hex('#ffca66'),yaw,0,0,0.55);}
   if(pose.glide){ /* the mothwing glider: layered, patterned, glowing-edged */
     const flap=Math.sin(t*3.2)*0.10;
     for(const side of[-1,1]){
@@ -172,12 +172,83 @@ function drawWindmillSails(t){
   part('sphere',W.x,y,z+0.3,1.5,1.5,1.5,C.woodD);
 }
 function drawShrineFlames(t){
+  const flare=clamp(1-(t-state.finaleAt)/6,0,1);       // ninth-lantern finale
   for(const s of SHRINES){
     if(s.lit){const f=1+Math.sin(t*7+s.id*2)*0.16;
-      part('sphere',s.x,s.y+3.4,s.z,1.7*f,2.1*f,1.7*f,C.gold,0,0,0,1.15);
-      part('sphere',s.x,s.y+3.6,s.z,0.95*f,1.3*f,0.95*f,WHITE,0,0,0,1.3);
-      part('cyl',s.x,s.y+9,s.z,1.15,13,1.15,hex('#ffca66'),0,0,0,0.5);}
-    else part('sphere',s.x,s.y+3.4,s.z,0.55,0.7,0.55,hex('#8c93a8'),0,0,0,0.25);
+      part('sphere',s.x,s.y+3.4,s.z,1.9*f,2.4*f,1.9*f,C.gold,0,0,0,1.25);
+      part('sphere',s.x,s.y+3.6,s.z,1.05*f,1.45*f,1.05*f,WHITE,0,0,0,1.45);
+      part('sphere',s.x,s.y+3.5,s.z,4.6*f,4.6*f,4.6*f,hex('#ffb84d'),0,0,0,0.30+flare*0.5);
+      /* the beam: every awakened lantern answers across the vale */
+      part('cyl',s.x,s.y+21,s.z,0.85+flare*0.9,36+flare*30,0.85+flare*0.9,
+        hex('#ffca66'),0,0,0,0.62+flare*0.8);
+      part('cyl',s.x,s.y+1.35,s.z,9.5,0.35,9.5,hex('#e8a84d'),0,0,0,0.34);  // light pool
+      for(const a of[0.2,1.75,3.3,4.85])                 // hanging lanterns catch fire
+        part('sphere',s.x+Math.cos(a)*3.1,s.y+4.35,s.z+Math.sin(a)*3.1,
+          1.15,1.35,1.15,C.gold,0,0,0,1.05);
+      for(let i=0;i<11;i++){                             // golden motes rising
+        const u=(t*0.14+i/11+s.id*0.37)%1,a=i*2.4+t*0.7;
+        part('sphere',s.x+Math.cos(a)*(1.2+u*2.6),s.y+3.8+u*13,s.z+Math.sin(a)*(1.2+u*2.6),
+          0.34*(1-u)+0.1,0.34*(1-u)+0.1,0.34*(1-u)+0.1,hex('#ffd76a'),0,0,0,1.15);
+      }
+    }else part('sphere',s.x,s.y+3.4,s.z,0.55,0.7,0.55,hex('#8c93a8'),0,0,0,0.25);
+  }
+  /* activation burst: an expanding ring of sparks where a lantern woke */
+  const b=state.burst;
+  if(b&&t-b.start<2.4){const u=(t-b.start)/2.4;
+    for(let i=0;i<26;i++){const a=i/26*Math.PI*2,r=1.5+u*15;
+      part('sphere',b.x+Math.cos(a)*r,b.y+Math.sin(u*Math.PI)*4.5-u*2,b.z+Math.sin(a)*r,
+        0.55*(1-u)+0.12,0.55*(1-u)+0.12,0.55*(1-u)+0.12,hex('#ffd76a'),0,0,0,1.3);}
+    part('cyl',b.x,b.y+16,b.z,1.6*(1-u)+0.4,34,1.6*(1-u)+0.4,hex('#ffca66'),0,0,0,0.9*(1-u));
+  }
+}
+/* Every lamp in the vale wakes as the light fails: road posts, the village
+   festival poles and great lantern tree, market maypole, pier and gate. */
+function drawLanternGlow(t,sky){
+  const dark=clamp(1.28-sky.day*1.95,0,1);
+  if(dark<0.05)return;
+  const lamp=(x,y,z,s=1)=>{part('sphere',x,y,z,2.05*s,2.05*s,2.05*s,hex('#ffb84d'),0,0,0,0.85*dark);
+    part('sphere',x,y,z,1.05*s,1.25*s,1.05*s,C.gold,0,0,0,2.5*dark);};
+  for(let i=0;i<44;i++){const[x,z]=roadPoint(i/44),h=groundHeight(x,z);
+    if(h<WATER_Y+0.5)continue;
+    const side=i%2?7.5:-7.5,[nx,nz]=roadPoint(Math.min(1,i/44+0.004));
+    const dx=nx-x,dz=nz-z,l=Math.hypot(dx,dz)||1,px=x-dz/l*side,pz=z+dx/l*side;
+    lamp(px,groundHeight(px,pz)+5.15,pz,0.85);}
+  const V=place('village');
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2,x=V.x+Math.cos(a)*24,z=V.z+Math.sin(a)*24;
+    lamp(x,groundHeight(x,z)+9.8,z);}
+  const tx=V.x+26,tz=V.z-28,ty=groundHeight(tx,tz);      // great lantern tree
+  for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=6.4+(i%3)*1.7;
+    lamp(tx+Math.cos(a)*r,ty+13.6+Math.sin(i*2.7)*2.2,tz+Math.sin(a)*r,0.8);}
+  lamp(tx,ty+17.5,tz,1.5);
+  const Mk=place('market');lamp(Mk.x,groundHeight(Mk.x,Mk.z)+16.4,Mk.z,1.1);
+  const D=place('dock');
+  for(let i=0;i<5;i++)lamp(D.x-2+i*9,WATER_Y+5.5,D.z+3.1,0.85);
+  const K=place('castle'),ky=groundHeight(K.x,K.z);
+  lamp(K.x-5.5,ky+7.1,K.z+33);lamp(K.x+5.5,ky+7.1,K.z+33);
+  lamp(K.x,ky+55.5,K.z,1.6);                             // the castle's great lantern
+}
+/* Sky rings on the mothwing routes, turning slowly, waiting to be threaded. */
+function drawRings(t){
+  for(const r of RINGS){if(r.got)continue;
+    const y=Math.max(groundHeight(r.x,r.z),WATER_Y)+r.dy+Math.sin(t*1.3+r.id)*1.1;
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2+t*0.55;
+      part('sphere',r.x+Math.cos(a)*5.6,y+Math.sin(a)*5.6,r.z,
+        1.05,1.05,1.05,i%4?C.gold:WHITE,0,0,0,1.05);}
+    part('sphere',r.x,y,r.z,0.8,0.8,0.8,hex('#ffca66'),0,0,0,0.9);
+  }
+}
+/* Butterflies over the flower drifts by day. */
+function drawButterflies(t,day){
+  if(day<0.35)return;
+  const cols=[hex('#ff9ecb'),hex('#b48ce0'),C.gold,hex('#7ad0e8')];
+  for(let i=0;i<26;i++){
+    const hx=Math.sin(i*91.7)*430,hz=Math.cos(i*57.3)*430;
+    const x=hx+Math.sin(t*0.5+i*2.1)*14,z=hz+Math.cos(t*0.42+i*1.3)*14;
+    const y=Math.max(groundHeight(x,z),WATER_Y)+2.2+Math.sin(t*2.2+i)*0.9;
+    const flap=Math.sin(t*14+i*3)*0.85,yaw=t*0.5+i;
+    for(const side of[-1,1])
+      part('box',x+Math.cos(yaw)*side*0.42,y,z-Math.sin(yaw)*side*0.42,
+        0.85,0.06,0.6,cols[i%4],yaw,0,side*flap,0.25);
   }
 }
 function drawShards(t){
@@ -196,18 +267,20 @@ function drawBeacon(x,z,t){
 function drawClouds(t,day,dusk=0){
   const col=dusk>0.45?hex('#ffc9a3'):day>0.35?WHITE:hex('#5a6488');
   const shadeCol=dusk>0.45?hex('#e89a7a'):day>0.35?hex('#dfe9f2'):hex('#46506e');
-  for(let i=0;i<26;i++){
-    const x=((i*173+t*3.2)%1500)-750,z=((i*311)%1300)-650,y=150+(i%5)*17;
-    part('sphere',x,y,z,52+(i%4)*22,15,30+(i%3)*13,col,i,0,0,0.42);
-    part('sphere',x+26,y+5,z+7,38,13,24,col,i*2,0,0,0.42);
-    part('sphere',x-24,y-3,z-5,34,11,22,shadeCol,i*3,0,0,0.35);
+  for(let i=0;i<22;i++){
+    const x=((i*173+t*3.2)%1500)-750,z=((i*311)%1300)-650,y=158+(i%5)*19;
+    part('sphere',x,y,z,46+(i%4)*18,21,30+(i%3)*12,col,i,0,0,0.42);
+    part('sphere',x+24,y+8,z+7,34,19,24,col,i*2,0,0,0.42);
+    part('sphere',x-22,y+4,z-5,30,16,22,col,i*3,0,0,0.40);
+    part('sphere',x+2,y+15,z+2,26,17,20,col,i*5,0,0,0.45);
+    part('sphere',x-6,y-8,z+4,38,13,26,shadeCol,i*7,0,0,0.35);
   }
 }
 /* Fireflies + drifting pollen: gold motes that wake as the light fails. */
 function drawFireflies(t,day){
   const wake=clamp(0.75-day,0,1);
   if(wake<0.04)return;
-  for(let i=0;i<130;i++){
+  for(let i=0;i<210;i++){
     const hx=Math.sin(i*127.1)*560,hz=Math.cos(i*311.7)*560;
     const x=hx+Math.sin(t*0.35+i*1.7)*9,z=hz+Math.cos(t*0.28+i*2.3)*9;
     const y=Math.max(groundHeight(x,z),WATER_Y)+1.6+Math.sin(t*1.3+i)*1.1;
@@ -215,8 +288,17 @@ function drawFireflies(t,day){
     part('sphere',x,y,z,0.3,0.3,0.3,hex('#ffca66'),0,0,0,(0.35+tw)*wake);
   }
 }
-function drawSunMoon(sky){
+function drawSunMoon(sky,t=0){
   const d=900;
+  const night=clamp(0.55-sky.day*1.6,0,1);
+  if(night>0.04)for(let i=0;i<190;i++){                  // stars over the vale
+    const a=i*2.39996,el=0.16+((i*37)%83)/83*1.25,r=1450;
+    const tw=0.65+0.35*Math.sin(t*2.4+i*1.9),s=(2.2+(i%4)*1.1)*tw;
+    part('sphere',camPos[0]+Math.cos(a)*Math.cos(el)*r,camPos[1]+Math.sin(el)*r,
+      camPos[2]+Math.sin(a)*Math.cos(el)*r,s,s,s,hex('#dfe8ff'),0,0,0,1.25*night);
+  }
   part('sphere',camPos[0]+sky.sun[0]*d,camPos[1]+sky.sun[1]*d,camPos[2]+sky.sun[2]*d,
     64,64,64,sky.day>0.12?hex('#fff3c4'):hex('#e8ecff'),0,0,0,1.5);
+  if(sky.day<=0.12)part('sphere',camPos[0]+sky.sun[0]*d,camPos[1]+sky.sun[1]*d,
+    camPos[2]+sky.sun[2]*d,118,118,118,hex('#aFC4ff'),0,0,0,0.30);   // moon halo
 }

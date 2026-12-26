@@ -39,6 +39,12 @@ function roadDist(x,z){
 const SHRINES=[[-60,286],[-318,96],[238,196],[318,-84],[-366,-226],[104,-402],
   [-128,-442],[52,84],[430,330]].map((p,i)=>({x:p[0],z:p[1],lit:false,id:i}));
 
+/* Sky rings: eight golden hoops on the mothwing routes. Thread one while
+   gliding for coin; they mark the high road between the landmarks. */
+const RINGS=[[205,-95,74],[150,-150,72],[128,-352,58],[-140,-430,64],
+  [-352,-222,58],[-318,92,52],[252,196,50],[-44,286,46]]
+  .map((p,i)=>({x:p[0],z:p[1],dy:p[2],got:false,id:i}));
+
 /* Star shards: seeded scatter, some on rooftops and high rocks. */
 const SHARDS=[];{const r=mulberry32(4242);
   for(let i=0;i<30;i++){const a=r()*Math.PI*2,d=60+r()*500;
@@ -91,17 +97,17 @@ function terrainColor(x,z,h,slope){
   let r,g,b;
   if(h<WATER_Y-1.2){r=0.23;g=0.42;b=0.42;}                            // lake bed teal
   else if(h<WATER_Y+0.7){r=0.82;g=0.72;b=0.50;}                       // shore sand
-  else if(h>118){r=0.94;g=0.96;b=1.0;}                                 // snow caps
-  else if(h>56||slope>0.8){const strata=0.5+0.5*Math.sin(h*0.55+n*3);
-    const s=0.34+n*0.13+strata*0.08;r=s*1.02;g=s*0.97;b=s*1.08;}       // banded rock
+  else if(h>102){r=0.95;g=0.96;b=1.0;}                                 // snow caps
+  else if(h>52||slope>0.8){const strata=0.5+0.5*Math.sin(h*0.55+n*3);
+    const s=0.32+n*0.13+strata*0.08;r=s*0.98;g=s*0.95;b=s*1.14;}       // violet banded rock
   else{
     const t=clamp((h-6)/36,0,1);
     /* emerald lowland -> pale hilltop, with golden meadows and deep woods */
     r=lerp(0.15,0.36,t);g=lerp(0.38,0.50,t);b=lerp(0.17,0.22,t);
     const meadow=smooth((patch-0.58)/0.22);
-    r=lerp(r,0.62,meadow*0.55);g=lerp(g,0.58,meadow*0.4);b=lerp(b,0.22,meadow*0.5);
+    r=lerp(r,0.68,meadow*0.62);g=lerp(g,0.60,meadow*0.46);b=lerp(b,0.20,meadow*0.55);
     const woods=smooth((0.40-patch)/0.2);
-    r=lerp(r,0.08,woods*0.5);g=lerp(g,0.30,woods*0.45);b=lerp(b,0.14,woods*0.4);
+    r=lerp(r,0.06,woods*0.58);g=lerp(g,0.28,woods*0.52);b=lerp(b,0.13,woods*0.46);
     const autumn=smooth((grove-0.66)/0.16)*(1-woods);
     r=lerp(r,0.58,autumn*0.45);g=lerp(g,0.34,autumn*0.4);b=lerp(b,0.14,autumn*0.4);
     const grain=fbm2(x*0.09,z*0.09);

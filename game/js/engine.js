@@ -27,8 +27,8 @@ col+=sunCol*spec+skyCol*rim;
 col+=vc*glow;
 /* warm cinematic grade: lift shadows toward teal, push saturation */
 float lum=dot(col,vec3(0.299,0.587,0.114));
-col=mix(vec3(lum),col,1.13);
-col=col*1.04+vec3(0.012,0.006,0.0);
+col=mix(vec3(lum),col,1.20);
+col=col*1.05+vec3(0.016,0.007,0.0);
 float f=smoothstep(fogNear,fogFar,vd);
 gl_FragColor=vec4(mix(col,fogCol,f),1.0);}`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
@@ -154,11 +154,11 @@ function skyAt(t){
   const day=clamp(Math.sin(ang)*1.6+0.25,0,1);
   const dusk=clamp(1-Math.abs(Math.sin(ang))*2.6,0,1);
   const mix3=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];
-  let fog=mix3(hex('#16203d'),hex('#bfe0f2'),day);
-  fog=mix3(fog,hex('#ffb37a'),dusk*0.55);
+  let fog=mix3(hex('#141c38'),hex('#bfe0f2'),day);
+  fog=mix3(fog,hex('#ff9e66'),dusk*0.68);
   const sunCol=mix3(hex('#33415e'),hex('#fff2d8'),day);
   const skyCol=mix3(hex('#2a3350'),hex('#cfe6ff'),day);
-  return{sun:norm3(sun),day,dusk,fog,sunCol:mix3(sunCol,hex('#ff9a55'),dusk*0.5),skyCol};
+  return{sun:norm3(sun),day,dusk,fog,sunCol:mix3(sunCol,hex('#ff8f4d'),dusk*0.65),skyCol};
 }
 
 /* Gradient sky dome with a sun glow, drawn first with depth writes off.
@@ -182,10 +182,10 @@ const SKYLOC={};for(const n of['mvp','top','horizon','sunDir','sunTint'])
 const SKYATTR=gl.getAttribLocation(skyProg,'p');
 function drawSkyDome(sky){
   const mix3=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];
-  let top=mix3(hex('#0b1230'),hex('#3d7fd6'),sky.day);
-  top=mix3(top,hex('#5a4a8c'),sky.dusk*0.45);
+  let top=mix3(hex('#070d28'),hex('#3574cf'),sky.day);
+  top=mix3(top,hex('#46347e'),sky.dusk*0.62);
   let horizon=mix3(hex('#1c2a4a'),hex('#cfe9f7'),sky.day);
-  horizon=mix3(horizon,hex('#ffb37a'),sky.dusk*0.75);
+  horizon=mix3(horizon,hex('#ff9e5e'),sky.dusk*0.85);
   gl.useProgram(skyProg);
   gl.disable(gl.DEPTH_TEST);gl.depthMask(false);
   gl.bindBuffer(gl.ARRAY_BUFFER,UNIT.sphere.buf);

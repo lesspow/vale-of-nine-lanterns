@@ -7,6 +7,7 @@ function updateQuestPanel(){
   $('q-title').textContent=q.title;$('q-text').textContent=q.text;
   $('st-shrine').textContent=`${state.shrines} / 9`;
   $('st-shard').textContent=`${state.shards} / 30`;
+  $('st-ring').textContent=`${state.rings} / 8`;
   $('st-coin').textContent=state.coin;
   $('hearts').innerHTML='♥'.repeat(state.hearts)+
     `<span class="dim">${'♥'.repeat(state.maxHearts-state.hearts)}</span>`;

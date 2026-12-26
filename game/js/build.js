@@ -23,7 +23,7 @@ function buildTerrain(){
 function buildWater(){
   const b=new MeshBuilder();
   b.quad([-WORLD,WATER_Y,WORLD],[WORLD,WATER_Y,WORLD],[WORLD,WATER_Y,-WORLD],[-WORLD,WATER_Y,-WORLD],
-    hex('#1f7f9e'));
+    hex('#166e8f'));
   return b.bake();
 }
 function house(b,x,z,ry,w=11,d=9,h=6,roof=C.roof,wall=C.wall){
@@ -136,6 +136,14 @@ function buildVale(){
     if(ph<WATER_Y+0.6)continue;
     if(i%17===0){blobShadow(b,px+3,pz+2,1.9,ph);
       b.sphere(px+3,ph+0.9,pz+2,1.5,hex('#e3c268'),0.8,8);}}                  // hay bale
+  /* signposts where the road meets a landmark */
+  for(const[sx,sz,ry]of[[-48,318,0.4],[52,74,-0.5],[132,-386,0.2],[-318,108,0.9],[306,-44,-0.8]]){
+    const sy=groundHeight(sx,sz);
+    b.cyl(sx,sy,sz,0.26,0.22,5.6,C.woodD,7,false);
+    b.sphere(sx,sy+5.9,sz,0.62,C.gold,1.15,8);
+    for(let i=0;i<3;i++)b.box(sx+Math.sin(ry+i*2.1)*1.5,sy+4.6-i*0.95,sz+Math.cos(ry+i*2.1)*1.5,
+      0.22,0.62,3.1,[C.red,C.teal,C.gold][i],ry+i*2.1);
+  }
   /* lake sparkle + shore foam */
   for(let i=0;i<170;i++){const a=r()*Math.PI*2,d=r()*r()*185;
     const x=430+Math.cos(a)*d,z=-40+Math.sin(a)*d;
@@ -169,6 +177,33 @@ function buildVale(){
     const cx=V.x+Math.cos(a)*d,cz=V.z+Math.sin(a)*d;
     for(let j=0;j<16;j++){const x=cx+(r()*2-1)*6,z=cz+(r()*2-1)*6,h=groundHeight(x,z);
       b.cone(x,h,z,0.36,1.0,[C.red,hex('#ff9ecb'),C.gold,hex('#b48ce0')][j%4],5);}}
+  /* The Great Lantern Tree: Bramblewick's heart, hung with sixteen lanterns
+     and the first great lantern at its crown (glow drawn live in actors.js). */
+  {const tx=V.x+26,tz=V.z-28,ty=groundHeight(tx,tz);
+   blobShadow(b,tx,tz,13,ty);
+   b.cyl(tx,ty-0.4,tz,3.4,2.0,11,hex('#5a3d26'),9);
+   for(let i=0;i<6;i++){const a=i/6*Math.PI*2;                                  // roots + branches
+     b.box(tx+Math.cos(a)*3.4,ty+0.3,tz+Math.sin(a)*3.4,4.6,0.9,1.1,hex('#5a3d26'),-a);
+     b.box(tx+Math.cos(a)*4.6,ty+10.6,tz+Math.sin(a)*4.6,7.5,0.85,0.85,hex('#5a3d26'),-a);}
+   b.sphere(tx,ty+16.5,tz,9.6,hex('#5da24a'),0.82,10);
+   b.sphere(tx+6.4,ty+13.8,tz+2.5,6.6,hex('#7ab648'),0.85,9);
+   b.sphere(tx-6.2,ty+14.4,tz-2,6.2,hex('#f2a7c3'),0.85,9);
+   b.sphere(tx+1.5,ty+20.6,tz-1,6.8,hex('#8fc45a'),0.85,9);
+   b.sphere(tx-3.5,ty+18.8,tz+4.6,5.2,hex('#ffb8d0'),0.85,8);
+   for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rr=6.4+(i%3)*1.7;               // hanging lanterns
+     const lx=tx+Math.cos(a)*rr,lz=tz+Math.sin(a)*rr,ly=ty+13.6+Math.sin(i*2.7)*2.2;
+     b.cyl(lx,ly+0.7,lz,0.07,0.07,1.6,C.woodD,5,false);
+     b.sphere(lx,ly,lz,0.72,C.gold,1.2,8);}
+   b.cyl(tx,ty+21.8,tz,0.12,0.12,2.6,C.woodD,5,false);
+   b.sphere(tx,ty+17.5,tz,1.5,C.gold,1.2,9);                                    // crown lantern
+   b.cyl(tx,ty+0.1,tz,7.6,8.2,0.55,hex('#e8dcc0'),14);                          // stone ring
+   for(let i=0;i<18;i++){const a=i/18*Math.PI*2;                                // flower ring
+     const x=tx+Math.cos(a)*9.4,z=tz+Math.sin(a)*9.4;
+     b.cone(x,groundHeight(x,z),z,0.4,1.1,[C.gold,hex('#ff9ecb'),C.cream][i%3],5);}
+   bunting(b,tx,ty+13,tz,V.x,wy+6.2,V.z,11);                                    // lantern strings to the well
+   for(let i=1;i<6;i++){const u=i/6;
+     b.sphere(lerp(tx,V.x,u),lerp(ty+13,wy+6.2,u)-Math.sin(u*Math.PI)*2.0,lerp(tz,V.z,u),
+       0.55,C.gold,1.2,7);}}
 
   /* Castle Emberlyn: keep, four towers, banner poles, gatehouse */
   const K=place('castle'),ky=groundHeight(K.x,K.z);
@@ -181,6 +216,13 @@ function buildVale(){
     b.box(K.x+dx,ky+40,K.z+dz,0.3,5,0.3,C.woodD);
     b.box(K.x+dx+1.7,ky+42.6,K.z+dz,3.4,1.9,0.15,C.red);}
   b.box(K.x,ky+18,K.z,24,24,24,C.wall2);b.prism(K.x,ky+42,K.z,28,11,28,C.roof2);
+  for(const dx of[-15,15]){b.cyl(K.x+dx,ky+16,K.z-8,4.6,3.8,30,C.stone,10);      // keep spires
+    b.cone(K.x+dx,ky+46,K.z-8,5.8,10,C.roof2,10);
+    b.box(K.x+dx,ky+56,K.z-8,0.28,4.6,0.28,C.woodD);
+    b.box(K.x+dx+1.6,ky+58.2,K.z-8,3.2,1.8,0.15,C.teal);}
+  b.cyl(K.x,ky+50,K.z,0.3,0.3,5.4,C.woodD,6,false);                              // great lantern mast
+  b.sphere(K.x,ky+55.5,K.z,2.1,C.gold,1.2,10);                                   // the castle's great lantern
+  b.cone(K.x,ky+57.2,K.z,2.9,2.2,C.roof2,9);
   for(const dx of[-7,0,7])b.box(K.x+dx,ky+30,K.z+12.1,2.2,4.4,0.3,C.gold);
   for(const dx of[-14,-7,0,7,14])for(const dy of[6,11])                          // lit keep windows
     b.box(K.x+dx,ky+dy,K.z+22.15,1.7,2.6,0.3,C.gold);
@@ -262,6 +304,8 @@ function buildVale(){
     for(let gi=0;gi<7;gi++){const off=-2.7+gi*0.9,c2=Math.cos(ry),s2=Math.sin(ry);
       b.sphere(x+off*c2+Math.sin(a)*1.2,y+3.55,z-off*s2-Math.cos(a)*1.2,0.52,
         GOODS[(i+gi)%6],0.85,7);}                                               // market goods
+    for(const s of[-1,1])b.sphere(x+s*3.5*Math.cos(a),y+4.7,z-s*3.5*Math.sin(a),
+      0.58,C.gold,1.2,8);                                                        // stall lanterns
     barrel(b,x+Math.cos(a)*5.4,z+Math.sin(a)*5.4);}
   const mky=groundHeight(Mk.x,Mk.z);
   b.cyl(Mk.x,mky,Mk.z,0.4,0.4,16,C.woodD,7,false);

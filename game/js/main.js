@@ -116,6 +116,9 @@ function stepPlayer(dt){
     player.stepAcc=0;sfx(player.riding?'hoof':swimming?'splash':'step');}
   for(const s of SHARDS)if(!s.got&&dist2(player.x,player.z,s.x,s.z)<20&&
       Math.abs(player.y-Math.max(g2,WATER_Y))<7)collectShard(s);
+  if(player.glide)for(const r of RINGS)if(!r.got&&
+      dist2(player.x,player.z,r.x,r.z)<64&&
+      Math.abs(player.y+3-(Math.max(groundHeight(r.x,r.z),WATER_Y)+r.dy))<8)collectRing(r);
   return{swimming,floor};
 }
 
@@ -148,12 +151,13 @@ function frame(now){
   gl.uniform3fv(LOC.sunDir,sky.sun);gl.uniform3fv(LOC.sunCol,sky.sunCol);
   gl.uniform3fv(LOC.skyCol,sky.skyCol);gl.uniform3fv(LOC.fogCol,sky.fog);
   gl.uniform3fv(LOC.camPos,camPos);
-  gl.uniform1f(LOC.fogNear,190);gl.uniform1f(LOC.fogFar,1080);
-  drawSkyDome(sky);drawSunMoon(sky);drawClouds(simT,sky.day,sky.dusk);
+  gl.uniform1f(LOC.fogNear,235);gl.uniform1f(LOC.fogFar,1260);
+  drawSkyDome(sky);drawSunMoon(sky,simT);drawClouds(simT,sky.day,sky.dusk);
   drawMesh(terrainMesh,M4.ident());
   drawMesh(valeMesh,M4.ident());
   drawMesh(waterMesh,M4.trs(0,Math.sin(simT*0.8)*0.07,0),[1,1,1],0.12);
   drawWindmillSails(simT);drawShrineFlames(simT);drawShards(simT);drawFireflies(simT,sky.day);
+  drawLanternGlow(simT,sky);drawRings(simT);drawButterflies(simT,sky.day);
   for(const n of NPCS)drawVillager(n,simT);
   for(const d of DEER)drawDeer(d,simT);
   drawBirds(simT);

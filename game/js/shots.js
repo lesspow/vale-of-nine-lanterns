@@ -14,13 +14,20 @@
     horse.x=x;horse.z=z;horse.yaw=yaw;horse.speed=0;
   };
   if(shot==='cover'){
-    /* Riding the Lantern Road south: village behind, castle + beacon ahead,
-       windmill country to the right, quest + minimap + route on screen. */
-    state.quest=4;state.shrines=3;state.shards=7;state.coin=40;state.time=0.64;
-    SHRINES[0].lit=SHRINES[1].lit=SHRINES[2].lit=true;
-    player.riding=true;player.speed=13;horse.speed=13;
-    pose(148,-168,3.32,0.32,0.16,18);
+    /* Golden hour on the castle road: hero large in frame, fences and lit
+       lantern posts leading the eye to Castle Emberlyn and its great lantern. */
+    state.quest=4;state.shrines=5;state.shards=11;state.coin=64;state.rings=2;state.time=0.672;
+    SHRINES.forEach((s,i)=>s.lit=i<5);
+    player.riding=true;player.speed=15;horse.speed=15;
+    pose(146,-280,3.30,0.30,0.12,14.5);
     player.y=groundHeight(player.x,player.z)+2.9;
+  }else if(shot==='lanterns'){
+    /* Dusk in Bramblewick: the Great Lantern Tree ablaze, festival poles,
+       lit windows, shrine beams on the horizon, courier + Bramble foreground. */
+    state.quest=6;state.shrines=7;state.shards=22;state.coin=140;state.rings=5;state.time=0.726;
+    SHRINES.forEach((s,i)=>s.lit=i<7);
+    pose(-58,370,Math.PI,0.10,0.30,17);
+    horse.x=-67;horse.z=374;horse.yaw=2.9;
   }else if(shot==='map'){
     state.quest=5;state.shrines=5;state.shards=14;state.coin=86;state.time=0.40;
     SHRINES.forEach((s,i)=>s.lit=i<5);
@@ -29,10 +36,10 @@
     setTimeout(()=>drawBigMap(player),60);
   }else if(shot==='glide'){
     /* Mothwing glide over Mothlight Lake toward the dock and castle hill. */
-    state.quest=4;state.shrines=6;state.shards=19;state.coin=120;state.time=0.60;
+    state.quest=4;state.shrines=6;state.shards=19;state.coin=120;state.rings=3;state.time=0.565;
     SHRINES.forEach((s,i)=>s.lit=i<6);
     player.glide=true;player.speed=17;
-    pose(268,-6,2.55,2.55+Math.PI+0.55,0.13,16,86);
+    pose(268,-6,2.55,2.55+Math.PI+0.55,0.10,15,86);
     horse.x=316;horse.z=-44;
   }else if(shot==='village'){
     /* Dusk in Bramblewick: talking with Elder Maren, shrines glowing. */
@@ -43,11 +50,11 @@
     say([['Elder Maren','Nine shrines, little courier — light them all, and bring the dusk home.']]);
   }else if(shot==='market'){
     /* Crossroads Market at golden hour: striped stalls, bunting, merchant. */
-    state.quest=2;state.shrines=2;state.shards=9;state.coin=64;state.time=0.66;
-    SHRINES[0].lit=SHRINES[1].lit=true;
-    pose(34,92,Math.PI,0.30,0.26,23);
-    horse.x=26;horse.z=96;horse.yaw=2.7;
-    say([['Old Tam','Apples, lamp-oil, ribbons for Bramble — the whole vale passes my stall, courier.']]);
+    state.quest=2;state.shrines=4;state.shards=9;state.coin=64;state.rings=1;state.time=0.585;
+    SHRINES.forEach((s,i)=>s.lit=i<4);
+    pose(32,90,Math.PI,0.28,0.20,17.5);
+    horse.x=24;horse.z=95;horse.yaw=2.7;
+    say([['Old Tam','Apples, lamp-oil, ribbons for Bramble — the whole vale passes my stall.']]);
   }else if(shot==='shrine'){
     /* Dusk at a lit lantern shrine: fireflies, hanging lanterns, village glow. */
     state.quest=6;state.shrines=7;state.shards=22;state.coin=140;state.time=0.745;

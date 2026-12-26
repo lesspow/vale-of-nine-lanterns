@@ -32,8 +32,8 @@ const QUESTS=[
   lines:[]},
 ];
 const state={
-  started:false,quest:0,shrines:0,shards:0,coin:0,finished:false,
-  pin:null,dialogue:null,time:0.30,lantern:true,
+  started:false,quest:0,shrines:0,shards:0,coin:0,finished:false,rings:0,
+  pin:null,dialogue:null,time:0.30,lantern:true,burst:null,finaleAt:-99,
   hearts:5,maxHearts:5,apples:3,
 };
 function hurt(n,why){
@@ -90,8 +90,10 @@ function completeQuest(){
 }
 function lightShrine(s){
   s.lit=true;state.shrines++;sfx('shrine');
-  toast(`🏮 Lantern shrine lit  ${state.shrines} / 9`);
+  state.burst={x:s.x,y:s.y+3.4,z:s.z,start:simT};
+  toast(`🏮 Lantern awakened  ${state.shrines} / 9 — its beam joins the vale`,3000);
   if(state.shrines>=9&&!state.finished){
+    state.finaleAt=simT;
     state.finished=true;state.coin+=50;
     document.getElementById('end-text').textContent=
       `Every shrine in the vale burns gold, the road hums from Bramblewick to `+
@@ -100,6 +102,11 @@ function lightShrine(s){
     document.getElementById('ending').style.display='flex';sfx('win');
   }
   updateQuestPanel();
+}
+function collectRing(r){
+  r.got=true;state.rings++;state.coin+=10;sfx('ring');
+  state.burst={x:r.x,y:Math.max(groundHeight(r.x,r.z),WATER_Y)+r.dy,z:r.z,start:simT};
+  toast(`◎ Sky ring threaded  ${state.rings} / 8   +10 coin`,2200);updateQuestPanel();
 }
 function collectShard(s){
   s.got=true;state.shards++;state.coin+=2;sfx('shard');

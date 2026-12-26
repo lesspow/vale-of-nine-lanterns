@@ -27,6 +27,7 @@ function sfx(kind){
   if(!AC)return;
   if(kind==='coin'){tone(988,0.14,'triangle',0.14);setTimeout(()=>tone(1319,0.22,'triangle',0.14),90);}
   else if(kind==='shard')tone(1568,0.35,'sine',0.15,700);
+  else if(kind==='ring'){[784,1047,1568].forEach((f,i)=>setTimeout(()=>tone(f,0.55,'sine',0.14),i*90));}
   else if(kind==='shrine'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.7,'triangle',0.15),i*130));}
   else if(kind==='win'){[392,523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,0.9,'triangle',0.16),i*170));}
   else if(kind==='step')tone(90+Math.random()*30,0.07,'sine',0.05,-30);
