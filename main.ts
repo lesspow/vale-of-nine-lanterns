@@ -1,16 +1,19 @@
-// VALE OF NINE LANTERNS — entrypoint (Node 22, standard library only).
-// The game is this directory's game/ folder: plain static files a desktop
-// browser loads offline (game/index.html plus classic scripts, hand-rolled
-// WebGL, no library and no network request). This program hands it in: it
-// copies game/ and screenshots/ from beside this file to /output and writes
-// /output/dossier.json, the summary the judge reads, with the vendored
-// make.fun library. The four screenshots show the courier riding the Lantern
-// Road toward Castle Emberlyn (cover), the parchment map with the gold route,
-// a mothwing glide over Mothlight Lake, and the Crossroads Market's striped
-// stalls. Systems: horseback riding, mothwing gliding, swimming, a six-
-// delivery quest chain, nine lantern shrines, 30 star shards, hearts and
-// apples, a satchel hotbar, named villagers with dialogue, a day/night
-// cycle with fireflies, and procedural audio — all hand-rolled WebGL.
+// VALE OF NINE LANTERNS — a living fantasy open world (Node 22, standard
+// library only). The game is this directory's game/ folder: plain static
+// files a desktop browser loads offline (game/index.html plus classic
+// scripts, hand-rolled WebGL, no library and no network request). This
+// program hands it in: it copies game/ and screenshots/ from beside this
+// file to /output and writes /output/dossier.json, the summary the judge
+// reads, with the vendored make.fun library. The four screenshots show the
+// courier riding the Lantern Road toward Castle Emberlyn, Bramblewick at
+// dusk with its lanterns lit and a shrine beam on the horizon, a mothwing
+// glide over Mothlight Lake past the golden sky rings, and the Crossroads
+// Market's striped stalls. Systems: horseback riding, mothwing gliding and
+// sky rings, swimming, a six-delivery quest chain, nine lantern shrines
+// whose beams answer across the vale, 30 star shards, hearts and apples, a
+// satchel hotbar, named villagers, butterflies and fireflies, stars, a
+// day/night cycle in which every lamp wakes at dusk, and procedural audio
+// — all hand-rolled WebGL.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -23,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
-const ENTRY_NAME = 'VALE OF NINE LANTERNS — an open-world courier tale';
+const ENTRY_NAME = 'VALE OF NINE LANTERNS — a living fantasy open world';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 console.error(`handing in ${ENTRY_NAME}`);
